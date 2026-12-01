@@ -4,6 +4,7 @@
 #include "ISerial.h"
 #include "ILcd.h"
 #include "IDelay.h"
+#include "ITimeProvider.h"
 #include "ISoilMoistureSensor.h"
 #include "IPump.h"
 #include "IButtonController.h"
@@ -15,6 +16,7 @@ public:
         ISerial& serial
         , ILcd& lcd
         , IDelay& delay
+        , ITimeProvider& timeProvider
         , ISoilMoistureSensor& s_m_sensor
         , IPump& pump
         , IButtonController& button
@@ -26,6 +28,7 @@ private:
     ISerial& serial;
     ILcd& lcd;
     IDelay& delay;
+    ITimeProvider& timeProvider;
     ISoilMoistureSensor& s_m_sensor;
     IPump& pump;
     IButtonController& button;
@@ -34,6 +37,10 @@ private:
     int dry;
     int wet;
 
+    static constexpr uint32_t WATERING_DURATION_MS = 1000;
+
+    bool wateringStatus = false;
+    uint32_t wateringStartMs = 0;
 };
 
 #endif // APP_H

@@ -4,6 +4,7 @@ App::App(
     ISerial& serial
     , ILcd& lcd
     , IDelay& delay
+    , ITimeProvider& timeProvider
     , ISoilMoistureSensor& s_m_sensor
     , IPump& pump
     , IButtonController& button
@@ -11,9 +12,11 @@ App::App(
     serial(serial)
     , lcd(lcd)
     , delay(delay)
+    , timeProvider(timeProvider)
     , s_m_sensor(s_m_sensor)
     , pump(pump)
     , button(button)
+    , wateringStatus()
 {}
 
 void App::setup() {
@@ -38,6 +41,8 @@ void App::loop()
 
     button.loop(); // MUST call the loop() function first
 
+    const uint32_t now = timeProvider.millis();
+
     if(button.isShortPressed())
     {
         sensorValue = s_m_sensor.readRaw();
@@ -53,17 +58,34 @@ void App::loop()
         sensorReadCounter++;
     }
 
-    if (s_m_sensor.isCalibrated())
+    if (false == wateringStatus)
     {
-        if(s_m_sensor.readPercent() < 20)
+        if (s_m_sensor.isCalibrated())
         {
-            if(pump.isCalibrated())
-                pump.on();
+            if(s_m_sensor.readPercent() < 20)
+            {
+                if(pump.isCalibrated())
+                {
+                    wateringStartMs = now;
+                    pump.on();
+                    wateringStatus = true;
+                }
+            }
+            else
+            {
+                if(pump.isCalibrated())
+                    pump.off();
+            }
         }
-        else
+    }
+    else
+    {
+        const uint32_t elapsed = now - wateringStartMs;
+
+        if (elapsed >= WATERING_DURATION_MS)
         {
-            if(pump.isCalibrated())
-                pump.off();
+            pump.off();
+            wateringStatus = false;
         }
     }
 }
