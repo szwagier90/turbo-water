@@ -67,23 +67,9 @@ void App::loop()
                 {
                     if(pump.isCalibrated())
                     {
-                        if (!wateringCompleted)
-                        {
-                            wateringStartMs = now;
-                            pump.on();
-                            wateringState = WateringState::Watering;
-                        }
-                        else
-                        {
-                            const uint32_t elapsed = now - cooldownStartMs;
-                            if (elapsed >= COOLDOWN_DURATION_MS)
-                            {
-                                wateringCompleted = false;
-                                wateringStartMs = now;
-                                pump.on();
-                                wateringState = WateringState::Watering;
-                            }
-                        }
+                        wateringStartMs = now;
+                        pump.on();
+                        wateringState = WateringState::Watering;
                     }
                 }
                 else
@@ -102,9 +88,34 @@ void App::loop()
             if (elapsed >= WATERING_DURATION_MS)
             {
                 pump.off();
-                wateringState = WateringState::Idle;
                 cooldownStartMs = now;
-                wateringCompleted = true;
+                wateringState = WateringState::Cooldown;
+            }
+            break;
+        }
+
+        case WateringState::Cooldown:
+        {
+            if (s_m_sensor.isCalibrated())
+            {
+                if(s_m_sensor.readPercent() < 20)
+                {
+                    if(pump.isCalibrated())
+                    {
+                        const uint32_t elapsed = now - cooldownStartMs;
+                        if (elapsed >= COOLDOWN_DURATION_MS)
+                        {
+                            wateringStartMs = now;
+                            pump.on();
+                            wateringState = WateringState::Watering;
+                        }
+                    }
+                }
+                else
+                {
+                    if(pump.isCalibrated())
+                        pump.off();
+                }
             }
             break;
         }
