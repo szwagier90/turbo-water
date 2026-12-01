@@ -57,7 +57,7 @@ void App::loop()
         sensorReadCounter++;
     }
 
-    if (false == wateringStatus)
+    if (WateringState::Idle == wateringState)
     {
         if (s_m_sensor.isCalibrated())
         {
@@ -69,7 +69,7 @@ void App::loop()
                     {
                         wateringStartMs = now;
                         pump.on();
-                        wateringStatus = true;
+                        wateringState = WateringState::Watering;
                     }
                     else
                     {
@@ -79,7 +79,7 @@ void App::loop()
                             wateringCompleted = false;
                             wateringStartMs = now;
                             pump.on();
-                            wateringStatus = true;
+                            wateringState = WateringState::Watering;
                         }
                     }
                 }
@@ -98,7 +98,7 @@ void App::loop()
         if (elapsed >= WATERING_DURATION_MS)
         {
             pump.off();
-            wateringStatus = false;
+            wateringState = WateringState::Idle;
             cooldownStartMs = now;
             wateringCompleted = true;
         }

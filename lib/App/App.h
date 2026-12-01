@@ -25,6 +25,12 @@ public:
     void loop();
 
 private:
+    enum class WateringState
+    {
+        Idle
+        , Watering
+    };
+
     ISerial& serial;
     ILcd& lcd;
     IDelay& delay;
@@ -37,10 +43,11 @@ private:
     int dry;
     int wet;
 
+    WateringState wateringState = WateringState::Idle;
+
     static constexpr uint32_t WATERING_DURATION_MS = 1000;
     static constexpr uint32_t COOLDOWN_DURATION_MS = 3000;
 
-    bool wateringStatus = false;
     bool wateringCompleted = false;
     uint32_t wateringStartMs = 0;
     uint32_t cooldownStartMs = 0;
