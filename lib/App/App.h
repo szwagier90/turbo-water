@@ -38,10 +38,12 @@ private:
     int wet;
 
     static constexpr uint32_t WATERING_DURATION_MS = 1000;
+    static constexpr uint32_t COOLDOWN_DURATION_MS = 3000;
 
     bool wateringStatus = false;
     bool wateringCompleted = false;
     uint32_t wateringStartMs = 0;
+    uint32_t cooldownStartMs = 0;
 };
 
 #endif // APP_H

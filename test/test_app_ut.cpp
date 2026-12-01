@@ -203,3 +203,26 @@ TEST_F(ApplicationSimpleWateringFixture, DoesNotRestartWateringImmediately)
     EXPECT_CALL(pump, off).Times(0);
     app.loop();
 }
+
+TEST_F(ApplicationSimpleWateringFixture, AnotherWateringAfterCooldownTime)
+{
+    EXPECT_CALL(s_m_sensor, isCalibrated).WillRepeatedly(Return(true));
+    EXPECT_CALL(s_m_sensor, readPercent).WillRepeatedly(Return(19));
+    EXPECT_CALL(pump, isCalibrated).WillRepeatedly(Return(true));
+
+    EXPECT_CALL(timeProvider, millis()).WillOnce(Return(1000));
+    EXPECT_CALL(pump, on).Times(1);
+    app.loop();
+
+    EXPECT_CALL(timeProvider, millis()).WillOnce(Return(2000));
+    EXPECT_CALL(pump, off).Times(1);
+    app.loop();
+
+    EXPECT_CALL(timeProvider, millis()).WillOnce(Return(4999));
+    EXPECT_CALL(pump, on).Times(0);
+    app.loop();
+
+    EXPECT_CALL(timeProvider, millis()).WillOnce(Return(5000));
+    EXPECT_CALL(pump, on).Times(1);
+    app.loop();
+}

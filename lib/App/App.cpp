@@ -16,7 +16,6 @@ App::App(
     , s_m_sensor(s_m_sensor)
     , pump(pump)
     , button(button)
-    , wateringStatus()
 {}
 
 void App::setup() {
@@ -72,6 +71,17 @@ void App::loop()
                         pump.on();
                         wateringStatus = true;
                     }
+                    else
+                    {
+                        const uint32_t elapsed = now - cooldownStartMs;
+                        if (elapsed >= COOLDOWN_DURATION_MS)
+                        {
+                            wateringCompleted = false;
+                            wateringStartMs = now;
+                            pump.on();
+                            wateringStatus = true;
+                        }
+                    }
                 }
             }
             else
@@ -89,6 +99,7 @@ void App::loop()
         {
             pump.off();
             wateringStatus = false;
+            cooldownStartMs = now;
             wateringCompleted = true;
         }
     }
