@@ -57,50 +57,56 @@ void App::loop()
         sensorReadCounter++;
     }
 
-    if (WateringState::Idle == wateringState)
+    switch(wateringState)
     {
-        if (s_m_sensor.isCalibrated())
+        case WateringState::Idle:
         {
-            if(s_m_sensor.readPercent() < 20)
+            if (s_m_sensor.isCalibrated())
             {
-                if(pump.isCalibrated())
+                if(s_m_sensor.readPercent() < 20)
                 {
-                    if (!wateringCompleted)
+                    if(pump.isCalibrated())
                     {
-                        wateringStartMs = now;
-                        pump.on();
-                        wateringState = WateringState::Watering;
-                    }
-                    else
-                    {
-                        const uint32_t elapsed = now - cooldownStartMs;
-                        if (elapsed >= COOLDOWN_DURATION_MS)
+                        if (!wateringCompleted)
                         {
-                            wateringCompleted = false;
                             wateringStartMs = now;
                             pump.on();
                             wateringState = WateringState::Watering;
                         }
+                        else
+                        {
+                            const uint32_t elapsed = now - cooldownStartMs;
+                            if (elapsed >= COOLDOWN_DURATION_MS)
+                            {
+                                wateringCompleted = false;
+                                wateringStartMs = now;
+                                pump.on();
+                                wateringState = WateringState::Watering;
+                            }
+                        }
                     }
                 }
+                else
+                {
+                    if(pump.isCalibrated())
+                        pump.off();
+                }
             }
-            else
-            {
-                if(pump.isCalibrated())
-                    pump.off();
-            }
+            break;
         }
-    }
-    else
-    {
-        const uint32_t elapsed = now - wateringStartMs;
 
-        if (elapsed >= WATERING_DURATION_MS)
+        case WateringState::Watering:
         {
-            pump.off();
-            wateringState = WateringState::Idle;
-            cooldownStartMs = now;
-            wateringCompleted = true;
+            const uint32_t elapsed = now - wateringStartMs;
+
+            if (elapsed >= WATERING_DURATION_MS)
+            {
+                pump.off();
+                wateringState = WateringState::Idle;
+                cooldownStartMs = now;
+                wateringCompleted = true;
+            }
+            break;
         }
     }
 }
