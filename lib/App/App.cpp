@@ -66,9 +66,12 @@ void App::loop()
             {
                 if(pump.isCalibrated())
                 {
-                    wateringStartMs = now;
-                    pump.on();
-                    wateringStatus = true;
+                    if (!wateringCompleted)
+                    {
+                        wateringStartMs = now;
+                        pump.on();
+                        wateringStatus = true;
+                    }
                 }
             }
             else
@@ -86,6 +89,7 @@ void App::loop()
         {
             pump.off();
             wateringStatus = false;
+            wateringCompleted = true;
         }
     }
 }

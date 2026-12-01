@@ -40,6 +40,7 @@ private:
     static constexpr uint32_t WATERING_DURATION_MS = 1000;
 
     bool wateringStatus = false;
+    bool wateringCompleted = false;
     uint32_t wateringStartMs = 0;
 };
 
